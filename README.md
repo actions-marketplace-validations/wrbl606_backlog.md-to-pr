@@ -104,7 +104,7 @@ Before running hooks or a provider, the action adds a runtime `backlog` shim to 
 | `base-branch` | checked out branch | PR base branch. |
 | `branch-prefix` | `backlog-to-pr` | Generated branch prefix. |
 | `commit-message` | `Solve {ticket}` | Commit message template. |
-| `pr-title` | `{ticket}: {summary}` | PR title template. The `{summary}` token is auto-truncated to keep the total title at or under 72 characters. |
+| `pr-title` | `feat: {summary}` | PR title template. Default follows Conventional Commits. The `{summary}` token is auto-truncated so the total title stays at or under 72 characters. Override with `{ticket}: {summary}` or another template to control the format. |
 | `pr-body` | generated | Optional PR body template. |
 | `pr-labels` | | Comma-separated PR labels. |
 | `draft` | `false` | Create a draft PR. |

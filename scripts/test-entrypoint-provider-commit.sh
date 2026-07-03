@@ -16,7 +16,7 @@ case "$*" in
     printf '1.47.1\n'
     ;;
   "--no-install backlog task task-1 --plain")
-    printf '# Stub task\n\nImplement the requested change.\n'
+    printf 'File: /home/runner/work/repo/repo/backlog/tasks/task-1 - Stub-task.md\n\nTask TASK-1 - Stub task\n==================================================\n\nStatus: ○ ToDo\nCreated: 2026-07-03 11:39\n\nDescription:\n--------------------------------------------------\nImplement the requested change.\n\nAcceptance Criteria:\n--------------------------------------------------\nNo acceptance criteria defined\n\nDefinition of Done:\n--------------------------------------------------\nNo Definition of Done items defined\n'
     ;;
   "--no-install backlog instructions overview")
     printf 'Backlog workflow instructions.\n'
@@ -103,6 +103,12 @@ fi
 
 if ! grep -F -- '--head backlog-to-pr/task-1-' "$GH_ARGS_FILE" >/dev/null; then
   echo "provider-commit test failed: pr create was not called with the action branch as head" >&2
+  exit 1
+fi
+
+if ! grep -F -- '--title feat: Stub task' "$GH_ARGS_FILE" >/dev/null; then
+  echo "provider-commit test failed: PR title did not follow Conventional Commits" >&2
+  cat "$GH_ARGS_FILE" >&2
   exit 1
 fi
 

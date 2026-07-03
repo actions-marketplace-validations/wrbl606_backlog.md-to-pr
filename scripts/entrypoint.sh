@@ -88,20 +88,38 @@ if command -v backlog >/dev/null 2>&1; then
 fi
 configure_backlog_path
 
-summary="$(sed -n 's/^# *//p' "$BACKLOG_TO_PR_TICKET_MARKDOWN" | head -n 1)"
+# The modern `backlog task <id> --plain` output starts with a `File: <path>`
+# preamble line followed by a `Task <ID> - <title>` line. Prefer that title
+# line so the generated PR title does not leak the runner-local file path.
+summary="$(sed -nE 's/^Task [^[:space:]]+ - //p' "$BACKLOG_TO_PR_TICKET_MARKDOWN" | head -n 1)"
+if [[ -z "$summary" ]]; then
+  summary="$(sed -n 's/^# *//p' "$BACKLOG_TO_PR_TICKET_MARKDOWN" | head -n 1)"
+fi
 if [[ -z "$summary" ]]; then
   summary="$(sed -n '1p' "$BACKLOG_TO_PR_TICKET_MARKDOWN")"
 fi
 summary="${summary:-Backlog.md task $INPUT_BACKLOG_TASK_ID}"
+summary="${summary#"${summary%%[![:space:]]*}"}"
+summary="${summary%"${summary##*[![:space:]]}"}"
 
-ticket_len="${#INPUT_BACKLOG_TASK_ID}"
+# Default PR titles follow Conventional Commits. The {summary} token is
+# truncated so the final title stays at or under 72 characters, including the
+# ellipsis added when truncation happens. Compute the overhead from the active
+# template so user-supplied templates (e.g. `{ticket}: {summary}`) keep working.
+title_template="${INPUT_PR_TITLE:-feat: {summary}}"
+prefix_only="${title_template//\{ticket\}/$INPUT_BACKLOG_TASK_ID}"
+prefix_only="${prefix_only//\{summary\}/}"
 title_max=72
-title_summary_max=$((title_max - ticket_len - 2))
+title_summary_max=$((title_max - ${#prefix_only}))
 if [[ "$title_summary_max" -lt 10 ]]; then
   title_summary_max=10
 fi
 if [[ "${#summary}" -gt "$title_summary_max" ]]; then
-  title_summary="${summary:0:$title_summary_max}..."
+  ellipsis_room=3
+  if [[ "$title_summary_max" -lt 3 ]]; then
+    ellipsis_room=0
+  fi
+  title_summary="${summary:0:$((title_summary_max - ellipsis_room))}..."
 else
   title_summary="$summary"
 fi
@@ -209,7 +227,7 @@ if [[ -n "${GITHUB_REPOSITORY:-}" ]]; then
 fi
 git push --set-upstream origin "$branch"
 
-title="$(replace_token "${INPUT_PR_TITLE:-{ticket}: {summary}}" "$INPUT_BACKLOG_TASK_ID" "$title_summary")"
+title="$(replace_token "$title_template" "$INPUT_BACKLOG_TASK_ID" "$title_summary")"
 if [[ -n "${INPUT_PR_BODY:-}" ]]; then
   body="$(replace_token "$INPUT_PR_BODY" "$INPUT_BACKLOG_TASK_ID" "$summary")"
 else
