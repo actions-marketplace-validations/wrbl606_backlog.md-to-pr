@@ -33,7 +33,7 @@ inputs:
     default: "Solve {ticket}"
     required: false
   pr-title:
-    description: Pull request title. Supports {ticket} and {summary}. Default follows Conventional Commits (`feat: {summary}`); override with a user-supplied template to use a different format.
+    description: "Pull request title. Supports {ticket} and {summary}. Default follows Conventional Commits (`feat: {summary}`); override with a user-supplied template to use a different format."
     default: "feat: {summary}"
     required: false
   pr-body:
