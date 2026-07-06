@@ -20,13 +20,13 @@ set -euo pipefail
 printf '%s\n' "$*" >> "$BACKLOG_CALLS_FILE"
 
 case "$*" in
-  "--yes backlog --version")
+  "--no-install --package backlog.md backlog --version")
     printf '1.7.1\n'
     ;;
-  "--yes backlog task task-123 --plain")
+  "--no-install --package backlog.md backlog task task-123 --plain")
     printf '# Loaded task\n\nTask body.\n'
     ;;
-  "--yes backlog instructions overview")
+  "--no-install --package backlog.md backlog instructions overview")
     printf 'Workflow instructions.\n'
     ;;
   *)
@@ -49,8 +49,8 @@ if ! grep -F 'Workflow instructions.' "$BACKLOG_TO_PR_WORKFLOW_MARKDOWN" >/dev/n
   exit 1
 fi
 
-if grep -F 'backlog ' "$BACKLOG_CALLS_FILE" | grep -vF -- '--yes backlog' >/dev/null; then
-  echo "load-backlog test failed: expected backlog invocations to go through npx --yes" >&2
+if grep -F 'backlog ' "$BACKLOG_CALLS_FILE" | grep -vF -- '--package backlog.md backlog' >/dev/null; then
+  echo "load-backlog test failed: expected backlog invocations to go through npx --no-install --package backlog.md backlog" >&2
   exit 1
 fi
 

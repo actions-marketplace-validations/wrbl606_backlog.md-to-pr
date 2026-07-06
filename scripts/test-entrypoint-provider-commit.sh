@@ -12,13 +12,13 @@ cat > "$tmp_dir/bin/npx" <<'STUB'
 set -euo pipefail
 
 case "$*" in
-  "--yes backlog --version")
+  "--no-install --package backlog.md backlog --version")
     printf '1.47.1\n'
     ;;
-  "--yes backlog task task-1 --plain")
+  "--no-install --package backlog.md backlog task task-1 --plain")
     printf 'File: /home/runner/work/repo/repo/backlog/tasks/task-1 - Stub-task.md\n\nTask TASK-1 - Stub task\n==================================================\n\nStatus: ○ ToDo\nCreated: 2026-07-03 11:39\n\nDescription:\n--------------------------------------------------\nImplement the requested change.\n\nAcceptance Criteria:\n--------------------------------------------------\nNo acceptance criteria defined\n\nDefinition of Done:\n--------------------------------------------------\nNo Definition of Done items defined\n'
     ;;
-  "--yes backlog instructions overview")
+  "--no-install --package backlog.md backlog instructions overview")
     printf 'Backlog workflow instructions.\n'
     ;;
   *)

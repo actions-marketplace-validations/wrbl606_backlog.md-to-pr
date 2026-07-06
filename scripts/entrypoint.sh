@@ -32,8 +32,8 @@ set -euo pipefail
 
 cd "$GITHUB_WORKSPACE"
 
-if command -v npx >/dev/null 2>&1 && npx --yes backlog --version >/dev/null 2>&1; then
-  exec npx --yes backlog "$@"
+if command -v npx >/dev/null 2>&1 && npx --no-install --package backlog.md backlog --version >/dev/null 2>&1; then
+  exec npx --no-install --package backlog.md backlog "$@"
 fi
 
 if [[ -n "${BACKLOG_TO_PR_ORIGINAL_BACKLOG:-}" && -x "$BACKLOG_TO_PR_ORIGINAL_BACKLOG" ]]; then

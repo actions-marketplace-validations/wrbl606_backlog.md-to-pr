@@ -5,9 +5,17 @@ status: Done
 assignee:
   - '@opencode'
 created_date: '2026-07-06 12:09'
-updated_date: '2026-07-06 12:12'
+updated_date: '2026-07-06 12:53'
 labels: []
 dependencies: []
+modified_files:
+  - scripts/load-backlog.sh
+  - scripts/entrypoint.sh
+  - action.yml
+  - README.md
+  - scripts/test-load-backlog.sh
+  - scripts/test-entrypoint-opencode.sh
+  - scripts/test-entrypoint-provider-commit.sh
 ordinal: 9000
 ---
 
@@ -36,10 +44,12 @@ The action currently uses 'npx --no-install backlog', which only works when back
 
 <!-- SECTION:NOTES:BEGIN -->
 Changed loader and runtime shim from 'npx --no-install backlog' to 'npx --yes backlog' so npx resolves the backlog.md version declared in the checked out repository's package.json (installing it on demand when node_modules is not populated). Updated action.yml input description, README.md shim and input documentation, and the npx stubs/assertions in test-load-backlog.sh, test-entrypoint-opencode.sh, and test-entrypoint-provider-commit.sh. Validation passed: npm test (provider tests passed, load-backlog tests passed, entrypoint opencode tests passed, entrypoint provider-commit tests passed).
+
+Root cause of the 0.0.5 runner failure: 'npx --yes backlog' (no --package) resolves the UNRELATED npm package named 'backlog' (an 'orchestrator for AI coding agents', v1.4.56), not 'backlog.md' (v1.47.1). That package's 'task' subcommand syntax differs ('backlog task task-6 --plain' -> 'unknown command task-6'). Fix: resolve via 'npx --no-install --package backlog.md backlog' so npx pulls the correct package, and add install_backlog_from_repo which reads the backlog.md version range from the target repo's package.json and runs 'npm install -g backlog.md@<range>' when the package is not already installed locally or globally. Updated entrypoint runtime shim, action.yml, README.md, and all three test stubs to the --package backlog.md invocation. Verified end-to-end with an isolated PATH: spec extraction yields '^1.47.0', npm install -g backlog.md@^1.47.0 runs, and subsequent npx resolution + task/instructions loading succeed. npm test green.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Switched Backlog.md resolution from 'npx --no-install backlog' to 'npx --yes backlog' in scripts/load-backlog.sh and the runtime shim in scripts/entrypoint.sh, so the workflow uses the backlog.md version pinned in the target repository's package.json (auto-installing via npx when needed). Documented the new resolution order in README.md and action.yml. Updated all three test stubs to the npx --yes backlog invocation path; npm test passes with all suites green.
+Fixed the 0.0.5 runner failure where 'npx --yes backlog' resolved the unrelated npm 'backlog' orchestrator package instead of 'backlog.md'. The action now resolves Backlog.md via 'npx --no-install --package backlog.md backlog' and, when backlog.md is not installed, installs the version range declared in the target repository's package.json globally before retrying. Updated the runtime shim, action.yml, README.md, and all three test stubs. Verified end-to-end with an isolated PATH and npm test (all suites green).
 <!-- SECTION:FINAL_SUMMARY:END -->
