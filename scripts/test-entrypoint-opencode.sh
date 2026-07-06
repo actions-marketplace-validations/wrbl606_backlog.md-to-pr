@@ -12,13 +12,13 @@ cat > "$tmp_dir/bin/npx" <<'STUB'
 set -euo pipefail
 
 case "$*" in
-  "--no-install backlog --version")
+  "--yes backlog --version")
     printf '1.47.1\n'
     ;;
-  "--no-install backlog task task-1 --plain")
+  "--yes backlog task task-1 --plain")
     printf 'File: /home/runner/work/repo/repo/backlog/tasks/task-1 - Stub-task.md\n\nTask TASK-1 - Stub task\n==================================================\n\nStatus: ○ ToDo\nCreated: 2026-07-03 11:39\n\nDescription:\n--------------------------------------------------\nImplement the requested change.\n\nAcceptance Criteria:\n--------------------------------------------------\nNo acceptance criteria defined\n\nDefinition of Done:\n--------------------------------------------------\nNo Definition of Done items defined\n'
     ;;
-  "--no-install backlog instructions overview")
+  "--yes backlog instructions overview")
     printf 'Backlog workflow instructions.\n'
     ;;
   *)
@@ -100,6 +100,10 @@ export INPUT_OPENCODE_MODEL="opencode-go/glm-5.2"
 export INPUT_OPENCODE_GO_SUBSCRIPTION_KEY="dummy-opencode-key"
 export INPUT_DRAFT="true"
 export INPUT_FAIL_ON_EMPTY_DIFF="false"
+# Mirror what action.yml injects: pr-title is set to the default template, not
+# unset. Setting it explicitly exercises the `${var:-default}` parsing path that
+# previously appended a stray `}` to the resolved title.
+export INPUT_PR_TITLE="feat: {summary}"
 
 bash "$repo_root/scripts/entrypoint.sh"
 
@@ -110,6 +114,11 @@ fi
 
 if ! grep -F -- '--title feat: Stub task' "$GH_ARGS_FILE" >/dev/null; then
   echo "entrypoint opencode test failed: PR title did not follow Conventional Commits" >&2
+  cat "$GH_ARGS_FILE" >&2
+  exit 1
+fi
+if grep -F -- '--title feat: Stub task}' "$GH_ARGS_FILE" >/dev/null; then
+  echo "entrypoint opencode test failed: PR title has a trailing '}'}" >&2
   cat "$GH_ARGS_FILE" >&2
   exit 1
 fi

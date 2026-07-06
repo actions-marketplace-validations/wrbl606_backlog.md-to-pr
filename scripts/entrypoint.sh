@@ -32,8 +32,8 @@ set -euo pipefail
 
 cd "$GITHUB_WORKSPACE"
 
-if command -v npx >/dev/null 2>&1 && npx --no-install backlog --version >/dev/null 2>&1; then
-  exec npx --no-install backlog "$@"
+if command -v npx >/dev/null 2>&1 && npx --yes backlog --version >/dev/null 2>&1; then
+  exec npx --yes backlog "$@"
 fi
 
 if [[ -n "${BACKLOG_TO_PR_ORIGINAL_BACKLOG:-}" && -x "$BACKLOG_TO_PR_ORIGINAL_BACKLOG" ]]; then
@@ -106,7 +106,14 @@ summary="${summary%"${summary##*[![:space:]]}"}"
 # truncated so the final title stays at or under 72 characters, including the
 # ellipsis added when truncation happens. Compute the overhead from the active
 # template so user-supplied templates (e.g. `{ticket}: {summary}`) keep working.
-title_template="${INPUT_PR_TITLE:-feat: {summary}}"
+#
+# The defaults contain literal `{...}` tokens. Keep them in their own variables
+# so they are not inlined into `${var:-default}`. Bash closes that expansion at
+# the first unescaped `}`, so an inlined `feat: {summary}` default would parse
+# as `${INPUT_PR_TITLE:-feat: {summary}` plus a literal `}` and append a stray
+# `}` to whatever the caller supplied.
+default_pr_title="feat: {summary}"
+title_template="${INPUT_PR_TITLE:-$default_pr_title}"
 prefix_only="${title_template//\{ticket\}/$INPUT_BACKLOG_TASK_ID}"
 prefix_only="${prefix_only//\{summary\}/}"
 title_max=72
@@ -218,7 +225,8 @@ if [[ "$has_staged_changes" == "false" && "$(git rev-parse HEAD)" == "$base_sha"
 fi
 
 if [[ "$has_staged_changes" == "true" ]]; then
-  commit_message="$(replace_token "${INPUT_COMMIT_MESSAGE:-Solve {ticket}}" "$INPUT_BACKLOG_TASK_ID" "$summary")"
+  default_commit_message="Solve {ticket}"
+  commit_message="$(replace_token "${INPUT_COMMIT_MESSAGE:-$default_commit_message}" "$INPUT_BACKLOG_TASK_ID" "$summary")"
   git commit -m "$commit_message"
 fi
 

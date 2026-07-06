@@ -91,7 +91,9 @@ The hook scripts receive these environment variables:
 
 Runtime files are written under `RUNNER_TEMP` by default so generated prompt and task context files are not included in the repository diff.
 
-Before running hooks or a provider, the action adds a runtime `backlog` shim to `PATH`. This lets provider subprocesses follow Backlog.md workflow instructions with commands like `backlog instructions overview` even when Backlog.md is only available through `npx --no-install backlog`.
+Before running hooks or a provider, the action adds a runtime `backlog` shim to `PATH`. This lets provider subprocesses follow Backlog.md workflow instructions with commands like `backlog instructions overview` even when Backlog.md is only available through `npx --yes backlog`.
+
+The action resolves Backlog.md through `npx --yes backlog`, so the version declared in the target repository's `package.json` is the one that runs. `npx --yes` installs that version on demand when `node_modules` is not populated. If `npx` is unavailable, the action falls back to a `backlog` binary on `PATH`, then to `backlog-install-command`.
 
 ## Inputs
 
@@ -108,7 +110,7 @@ Before running hooks or a provider, the action adds a runtime `backlog` shim to 
 | `pr-body` | generated | Optional PR body template. |
 | `pr-labels` | | Comma-separated PR labels. |
 | `draft` | `false` | Create a draft PR. |
-| `backlog-install-command` | `npm install -g backlog.md` | Backlog.md install command, used only when `npx --no-install backlog` and `backlog` are unavailable. |
+| `backlog-install-command` | `npm install -g backlog.md` | Backlog.md install command, used only when `npx --yes backlog` and `backlog` are unavailable. `npx --yes backlog` runs the backlog.md version declared in the checked out repository's `package.json`. |
 | `codex-install-command` | `npm install -g @openai/codex` | Codex install command. |
 | `codex-model` | | Optional Codex model. |
 | `codex-args` | | Extra arguments for `codex exec`. |

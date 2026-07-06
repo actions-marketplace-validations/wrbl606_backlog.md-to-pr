@@ -47,7 +47,7 @@ inputs:
     default: "false"
     required: false
   backlog-install-command:
-    description: Command used to install Backlog.md when neither npx --no-install backlog nor a backlog binary is available.
+    description: Command used to install Backlog.md when neither npx --yes backlog nor a backlog binary is available. npx --yes backlog runs the backlog.md version declared in the checked out repository's package.json.
     default: npm install -g backlog.md
     required: false
   codex-install-command:

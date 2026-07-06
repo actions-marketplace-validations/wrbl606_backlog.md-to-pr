@@ -9,8 +9,8 @@ die() {
 BACKLOG_CMD=()
 
 resolve_backlog_cmd() {
-  if command -v npx >/dev/null 2>&1 && npx --no-install backlog --version >/dev/null 2>&1; then
-    BACKLOG_CMD=(npx --no-install backlog)
+  if command -v npx >/dev/null 2>&1 && npx --yes backlog --version >/dev/null 2>&1; then
+    BACKLOG_CMD=(npx --yes backlog)
     return 0
   fi
 
